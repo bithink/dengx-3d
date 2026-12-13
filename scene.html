@@ -1,17 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1026;font-family:Arial,sans-serif}
-#judul{position:absolute;top:90px;width:100%;text-align:center;color:#fff;font-size:64px;font-weight:900;text-shadow:0 4px 24px #000;opacity:0}
-#sub{position:absolute;bottom:110px;width:100%;text-align:center;color:#ffd54a;font-size:40px;font-weight:700;text-shadow:0 3px 16px #000;opacity:0}
+html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:#05070f;font-family:Arial,sans-serif}
+#cap{position:absolute;bottom:120px;left:40px;right:40px;text-align:center;color:#fff;font-size:44px;font-weight:800;line-height:1.25;text-shadow:0 4px 20px #000;opacity:0}
+#legenda{position:absolute;top:56px;width:100%;text-align:center;color:#9fb4ff;font-size:30px;font-weight:700;letter-spacing:6px}
 canvas{display:block}
 </style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
 </head><body>
+<div id="legenda">CERITA LEGENDA</div><div id="cap"></div>
 <script src="./node_modules/gsap/dist/gsap.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
-const W=1080,H=1920;
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101a3d); scene.fog=new THREE.Fog(0x101a3d,11,22);
-const camera=new THREE.PerspectiveCamera(55,W/H,0.1,100); camera.position.set(0,1.6,9);
+const W=720,H=1280;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x05070f);
+scene.fog=new THREE.Fog(0x05070f,8,24);
+const camera=new THREE.PerspectiveCamera(55,W/H,0.1,100); camera.position.set(0,2.2,11);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H); renderer.setPixelRatio(1);
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35;
@@ -35,10 +37,61 @@ for(const sx of [-1,1]) for(let r=0;r<4;r++){
       box.position.set(0,-1.0+s*1.7,-2.6+b*1.7); rak.add(box);} }
   rak.position.set(sx*4.6,0,-r*4.5+2); scene.add(rak);
 }
-// partikel
-const N=350,pos=new Float32Array(N*3);
-let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
-for(let i=0;i<N;i++){pos[i*3]=(rnd()-0.5)*16;pos[i*3+1]=(rnd()-0.5)*14;pos[i*3+2]=-rnd()*8;}
+// dinding belakang + jendela bulan
+const dinding=new THREE.Mesh(new THREE.PlaneGeometry(30,16),
+  new THREE.MeshStandardMaterial({color:0x10182e,roughness:1}));
+dinding.position.set(0,3,-13); scene.add(dinding);
+const bulan=new THREE.Mesh(new THREE.CircleGeometry(1.1,40),
+  new THREE.MeshBasicMaterial({color:0xe8eeff}));
+bulan.position.set(3.4,6.2,-12.8); scene.add(bulan);
+// jam dinding
+const jam=new THREE.Group();
+jam.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.12,48),
+  new THREE.MeshStandardMaterial({color:0xf2f4ff,roughness:0.4})));
+jam.children[0].rotation.x=Math.PI/2;
+const jarumJam=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.62,0.05),
+  new THREE.MeshBasicMaterial({color:0x111111})); jarumJam.geometry.translate(0,0.28,0);
+jarumJam.position.z=0.1; jam.add(jarumJam);
+const jarumMenit=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.95,0.05),
+  new THREE.MeshBasicMaterial({color:0xcc2222})); jarumMenit.geometry.translate(0,0.42,0);
+jarumMenit.position.z=0.12; jam.add(jarumMenit);
+jam.position.set(-2.6,4.6,-6); scene.add(jam);
+// mesin absen
+const mesin=new THREE.Group();
+const bodi=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.3,0.35),
+  new THREE.MeshStandardMaterial({color:0x232c44,roughness:0.5,metalness:0.5}));
+mesin.add(bodi);
+const layarMat=new THREE.MeshBasicMaterial({color:0x0a1420});
+const layar=new THREE.Mesh(new THREE.PlaneGeometry(1.35,0.85),layarMat);
+layar.position.set(0,0.55,0.19); mesin.add(layar);
+const sidikMat=new THREE.MeshBasicMaterial({color:0x1a2a3a});
+const sidik=new THREE.Mesh(new THREE.CircleGeometry(0.34,32),sidikMat);
+sidik.position.set(0,-0.55,0.19); mesin.add(sidik);
+const tiang=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.4,16),matRak);
+tiang.position.y=-2.2; mesin.add(tiang);
+mesin.position.set(0,0.2,-1); scene.add(mesin);
+const cahayaLayar=new THREE.PointLight(0x33ff99,0,9); cahayaLayar.position.set(0,0.8,0.6); scene.add(cahayaLayar);
+// teks layar absen (sprite canvas)
+function buatTeks(){
+  const c=document.createElement('canvas'); c.width=512; c.height=320;
+  const tex=new THREE.CanvasTexture(c);
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0}));
+  spr.scale.set(2.5,1.56,1); spr.position.set(0,0.75,-0.55); scene.add(spr);
+  return {c,tex,spr};
+}
+const teks=buatTeks();
+function gambarTeks(baris1,baris2){
+  const x=teks.c.getContext('2d'); x.clearRect(0,0,512,320);
+  x.fillStyle='rgba(4,26,18,0.92)'; x.fillRect(16,16,480,288);
+  x.strokeStyle='#33ff99'; x.lineWidth=5; x.strokeRect(16,16,480,288);
+  x.fillStyle='#7dffc4'; x.textAlign='center'; x.font='bold 54px Arial';
+  x.fillText(baris1,256,135); x.font='bold 64px Arial'; x.fillStyle='#ffffff';
+  x.fillText(baris2,256,235); teks.tex.needsUpdate=true;
+}
+gambarTeks('ABSEN MASUK','02.00');
+// partikel debu
+const N=260,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*14;pos[i*3+1]=Math.random()*8-2;pos[i*3+2]=-Math.random()*12+3;}
 const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
 const debu=new THREE.Points(pg,new THREE.PointsMaterial({color:0x9fb4ff,size:0.045,transparent:true,opacity:0.6}));
 scene.add(debu);
@@ -56,14 +109,32 @@ satpam.position.set(-3.4,-1.1,3.5); satpam.rotation.y=0.7; scene.add(satpam);
 const cap=document.getElementById('cap');
 const state={camZ:11,camX:0,camY:2.2,jarum:0,layar:0,satpamX:-3.4,debuY:0,redup:1};
 const tl=gsap.timeline({paused:true});
-tl.fromTo(coin.scale,{x:0.01,y:0.01,z:0.01},{x:1,y:1,z:1,duration:1.1,ease:'back.out(1.6)'},0)
-  .to(state,{putar:Math.PI*4,duration:5,ease:'power1.inOut'},0.3)
-  .to(state,{naik:0.9,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:1},0.6)
-  .to(state,{zoom:6.4,duration:5.4,ease:'power2.inOut'},0)
-  .to(state,{partikelY:2.5,duration:6,ease:'none'},0);
-kecil.forEach((m,i)=>{ tl.to(m.position,{y:'+='+(0.5+(i%4)*0.22),duration:1.4,ease:'sine.inOut',yoyo:true,repeat:3},i*0.09); });
+function caption(t,teksCap,dur){
+  tl.call(()=>{cap.textContent=teksCap;},null,t)
+    .fromTo(cap,{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:'power2.out'},t)
+    .to(cap,{opacity:0,duration:0.35},t+dur-0.35);
+}
+caption(0.3,'Jam 2 pagi, mesin absen bunyi sendiri',3.6);
+caption(4.2,'Nama karyawan lama muncul di layar',6.5);
+caption(11.2,'Ia tidak pernah sampai rumah',9.5);
+caption(21.2,'Tiap malam Jumat, tepat jam 2 pagi',9.5);
+caption(31.2,'Di tempat kerjamu ada cerita apa?',4.4);
+tl.to(state,{camZ:6.2,camY:1.4,duration:9,ease:'power1.inOut'},0)
+  .to(state,{jarum:Math.PI*2*1.17,duration:3.4,ease:'power2.inOut'},0.2) // menuju 02.00
+  .to(state,{layar:1,duration:0.25,ease:'steps(2)'},3.7)               // mesin menyala sendiri
+  .to(state,{satpamX:-1.9,duration:3.2,ease:'power1.inOut'},4.4)
+  .to(state,{camX:1.6,camZ:8.5,duration:9,ease:'sine.inOut'},10)
+  .to(state,{layar:0.25,duration:1.2},12)
+  .to(state,{camX:-1.4,camZ:5.6,duration:8,ease:'sine.inOut'},19)
+  .to(state,{layar:1,duration:0.2,ease:'steps(2)'},21.4)
+  .to(state,{camX:0,camZ:9.5,camY:2.4,duration:7,ease:'sine.inOut'},28)
+  .to(state,{debuY:1.6,duration:36,ease:'none'},0);
+const captions=[[0.3,3.9,'Jam 2 pagi, mesin absen bunyi sendiri'],[4.2,10.7,'Nama karyawan lama muncul di layar'],[11.2,20.7,'Ia tidak pernah sampai rumah'],[21.2,30.7,'Tiap malam Jumat, tepat jam 2 pagi'],[31.2,35.6,'Di tempat kerjamu ada cerita apa?']];
 window.renderFrame=function(t){
   tl.seek(t);
+  const c=captions.find(x=>t>=x[0]&&t<x[1]);
+  cap.textContent=c?c[2]:'';
+  cap.style.opacity=c?Math.min(1,(t-c[0])/0.45,(c[1]-t)/0.35):0;
   jarumMenit.rotation.z=-state.jarum;
   jarumJam.rotation.z=-(Math.PI/3)-state.jarum/12; // berakhir di angka 2
   const nyala=state.layar;
