@@ -16,7 +16,7 @@ if(!exe||!fs.existsSync(exe)){
 console.log('chromium:',exe);
 const browser=await chromium.launch({executablePath:exe,
   args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
-const page=await browser.newPage({viewport:{width:720,height:1280}});
+const page=await browser.newPage({viewport:{width:1080,height:1920}});
 const srv=createServer((req,res)=>{const f=process.cwd()+decodeURIComponent(req.url.split('?')[0]);
   res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':'text/html');
   fs.createReadStream(f).on('error',()=>{res.writeHead(404);res.end();}).pipe(res);});

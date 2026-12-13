@@ -1,16 +1,15 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
-html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:#0b1026;font-family:Arial,sans-serif}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1026;font-family:Arial,sans-serif}
 #judul{position:absolute;top:90px;width:100%;text-align:center;color:#fff;font-size:64px;font-weight:900;text-shadow:0 4px 24px #000;opacity:0}
 #sub{position:absolute;bottom:110px;width:100%;text-align:center;color:#ffd54a;font-size:40px;font-weight:700;text-shadow:0 3px 16px #000;opacity:0}
 canvas{display:block}
 </style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
 </head><body>
-<div id="judul">3D di Cloud!</div><div id="sub">Three.js + GSAP</div>
 <script src="./node_modules/gsap/dist/gsap.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
-const W=720,H=1280;
+const W=1080,H=1920;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101a3d); scene.fog=new THREE.Fog(0x101a3d,11,22);
 const camera=new THREE.PerspectiveCamera(55,W/H,0.1,100); camera.position.set(0,1.6,9);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -43,7 +42,8 @@ for(let i=0;i<14;i++){
 }
 // partikel
 const N=350,pos=new Float32Array(N*3);
-for(let i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*16;pos[i*3+1]=(Math.random()-0.5)*14;pos[i*3+2]=-Math.random()*8;}
+let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
+for(let i=0;i<N;i++){pos[i*3]=(rnd()-0.5)*16;pos[i*3+1]=(rnd()-0.5)*14;pos[i*3+2]=-rnd()*8;}
 const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
 const partikel=new THREE.Points(pg,new THREE.PointsMaterial({color:0xaac4ff,size:0.06,transparent:true,opacity:0.85}));
 scene.add(partikel);
@@ -51,11 +51,9 @@ scene.add(partikel);
 const state={putar:0,naik:0,zoom:9,partikelY:0};
 const tl=gsap.timeline({paused:true});
 tl.fromTo(coin.scale,{x:0.01,y:0.01,z:0.01},{x:1,y:1,z:1,duration:1.1,ease:'back.out(1.6)'},0)
-  .to('#judul',{opacity:1,y:20,duration:0.7,ease:'power3.out'},0.5)
   .to(state,{putar:Math.PI*4,duration:5,ease:'power1.inOut'},0.3)
   .to(state,{naik:0.9,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:1},0.6)
   .to(state,{zoom:6.4,duration:5.4,ease:'power2.inOut'},0)
-  .to('#sub',{opacity:1,duration:0.6},3.6)
   .to(state,{partikelY:2.5,duration:6,ease:'none'},0);
 kecil.forEach((m,i)=>{ tl.to(m.position,{y:'+='+(0.5+(i%4)*0.22),duration:1.4,ease:'sine.inOut',yoyo:true,repeat:3},i*0.09); });
 window.renderFrame=function(t){
