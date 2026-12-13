@@ -23,7 +23,7 @@ const srv=createServer((req,res)=>{const f=process.cwd()+decodeURIComponent(req.
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 await page.goto(`http://127.0.0.1:${srv.address().port}/scene.html`);
 await page.waitForFunction(()=>window.siap===true);
-const fps=30,dur=6,total=fps*dur,t0=Date.now();
+const fps=Number(process.env.FPS||30),dur=Number(process.env.DUR||6),total=fps*dur,t0=Date.now();
 for(let i=0;i<total;i++){
   await page.evaluate(t=>window.renderFrame(t), i/fps);
   await page.screenshot({path:`frames/f${String(i).padStart(4,'0')}.png`});

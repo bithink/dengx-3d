@@ -13,42 +13,48 @@ const W=1080,H=1920;
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x101a3d); scene.fog=new THREE.Fog(0x101a3d,11,22);
 const camera=new THREE.PerspectiveCamera(55,W/H,0.1,100); camera.position.set(0,1.6,9);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setSize(W,H); renderer.setPixelRatio(1); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.5; document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xcfe0ff,0x332200,1.5));
-const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(4,6,6); scene.add(key);
-const rim=new THREE.PointLight(0xffb300,60); rim.position.set(-5,2,-3); scene.add(rim);
-// tanah grid
-const grid=new THREE.GridHelper(30,30,0x3355ff,0x1b2a66); grid.position.y=-2.2; scene.add(grid);
-// koin emas besar
-const coin=new THREE.Group();
-const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,0.28,64),
-  new THREE.MeshStandardMaterial({color:0xffc107,metalness:0.55,roughness:0.3,emissive:0x553a00}));
-disc.rotation.x=Math.PI/2; coin.add(disc);
-const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.09,20,72),
-  new THREE.MeshStandardMaterial({color:0xffe082,metalness:0.9,roughness:0.2}));
-ring.position.z=0.16; coin.add(ring);
-const bintang=new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
-  new THREE.MeshStandardMaterial({color:0xfff3c4,metalness:0.6,roughness:0.15,emissive:0x664400}));
-bintang.position.z=0.35; coin.add(bintang);
-coin.position.y=0.4; scene.add(coin);
-// koin kecil melayang
-const kecil=[];
-for(let i=0;i<14;i++){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.08,32),
-    new THREE.MeshStandardMaterial({color:0xffd54a,metalness:0.55,roughness:0.3,emissive:0x4d3400}));
-  const a=i/14*Math.PI*2;
-  m.position.set(Math.cos(a)*3.1, Math.sin(i*2.3)*1.6+0.3, Math.sin(a)*1.6-0.5);
-  m.rotation.x=Math.PI/2; scene.add(m); kecil.push(m);
+renderer.setSize(W,H); renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x8fa8ff,0x0a0a12,0.55));
+const lampu=new THREE.PointLight(0xffd9a0,90,30); lampu.position.set(0,6.5,2); scene.add(lampu);
+const biru=new THREE.PointLight(0x4466ff,40,25); biru.position.set(-6,3,-4); scene.add(biru);
+// lantai
+const lantai=new THREE.Mesh(new THREE.PlaneGeometry(40,40),
+  new THREE.MeshStandardMaterial({color:0x141a2a,roughness:0.9}));
+lantai.rotation.x=-Math.PI/2; lantai.position.y=-2.4; scene.add(lantai);
+// rak gudang kiri-kanan
+const matRak=new THREE.MeshStandardMaterial({color:0x2a3350,roughness:0.8,metalness:0.3});
+const matKardus=new THREE.MeshStandardMaterial({color:0x6b543a,roughness:0.95});
+for(const sx of [-1,1]) for(let r=0;r<4;r++){
+  const rak=new THREE.Group();
+  for(let s=0;s<3;s++){ const papan=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.12,7),matRak);
+    papan.position.y=-1.6+s*1.7; rak.add(papan);
+    for(let b=0;b<4;b++){ if((r+b+s)%3===0) continue;
+      const box=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.1,1.2),matKardus);
+      box.position.set(0,-1.0+s*1.7,-2.6+b*1.7); rak.add(box);} }
+  rak.position.set(sx*4.6,0,-r*4.5+2); scene.add(rak);
 }
 // partikel
 const N=350,pos=new Float32Array(N*3);
 let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648; return seed/2147483648;};
 for(let i=0;i<N;i++){pos[i*3]=(rnd()-0.5)*16;pos[i*3+1]=(rnd()-0.5)*14;pos[i*3+2]=-rnd()*8;}
 const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-const partikel=new THREE.Points(pg,new THREE.PointsMaterial({color:0xaac4ff,size:0.06,transparent:true,opacity:0.85}));
-scene.add(partikel);
-// timeline GSAP paused, di-seek per frame
-const state={putar:0,naik:0,zoom:9,partikelY:0};
+const debu=new THREE.Points(pg,new THREE.PointsMaterial({color:0x9fb4ff,size:0.045,transparent:true,opacity:0.6}));
+scene.add(debu);
+// satpam siluet sederhana
+const satpam=new THREE.Group();
+const matSeragam=new THREE.MeshStandardMaterial({color:0x1d2c52,roughness:0.85});
+const badan=new THREE.Mesh(new THREE.CapsuleGeometry(0.42,0.9,6,16),matSeragam); badan.position.y=0.1; satpam.add(badan);
+const kepala=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,18),
+  new THREE.MeshStandardMaterial({color:0xc9a17a,roughness:0.8})); kepala.position.y=1.15; satpam.add(kepala);
+const topi=new THREE.Mesh(new THREE.CylinderGeometry(0.37,0.4,0.22,24),matSeragam); topi.position.y=1.42; satpam.add(topi);
+const senter=new THREE.SpotLight(0xfff2cc,0,18,0.5,0.5); senter.position.set(0.5,0.4,0.3);
+satpam.add(senter); satpam.add(senter.target); senter.target.position.set(1.5,-0.5,4);
+satpam.position.set(-3.4,-1.1,3.5); satpam.rotation.y=0.7; scene.add(satpam);
+
+const cap=document.getElementById('cap');
+const state={camZ:11,camX:0,camY:2.2,jarum:0,layar:0,satpamX:-3.4,debuY:0,redup:1};
 const tl=gsap.timeline({paused:true});
 tl.fromTo(coin.scale,{x:0.01,y:0.01,z:0.01},{x:1,y:1,z:1,duration:1.1,ease:'back.out(1.6)'},0)
   .to(state,{putar:Math.PI*4,duration:5,ease:'power1.inOut'},0.3)
@@ -58,13 +64,21 @@ tl.fromTo(coin.scale,{x:0.01,y:0.01,z:0.01},{x:1,y:1,z:1,duration:1.1,ease:'back
 kecil.forEach((m,i)=>{ tl.to(m.position,{y:'+='+(0.5+(i%4)*0.22),duration:1.4,ease:'sine.inOut',yoyo:true,repeat:3},i*0.09); });
 window.renderFrame=function(t){
   tl.seek(t);
-  coin.rotation.y=state.putar; coin.position.y=0.4+state.naik;
-  bintang.rotation.y=t*2.2; bintang.rotation.x=t*1.3;
-  kecil.forEach((m,i)=>{ m.rotation.y=t*(1.2+i*0.13); });
-  partikel.position.y=state.partikelY;
-  camera.position.z=state.zoom; camera.position.x=Math.sin(t*0.55)*0.9;
-  camera.lookAt(0,0.5,0);
+  jarumMenit.rotation.z=-state.jarum;
+  jarumJam.rotation.z=-(Math.PI/3)-state.jarum/12; // berakhir di angka 2
+  const nyala=state.layar;
+  layarMat.color.setRGB(0.04+0.05*nyala,0.08+0.5*nyala,0.13+0.3*nyala);
+  sidikMat.color.setRGB(0.1+0.7*nyala,0.16+0.2*nyala,0.23);
+  cahayaLayar.intensity=26*nyala;
+  teks.spr.material.opacity=nyala>0.6?Math.min(1,(nyala-0.6)*3):0;
+  satpam.position.x=state.satpamX;
+  satpam.position.y=-1.1+Math.abs(Math.sin(t*3.2))*0.05*(t>4.4&&t<7.6?1:0);
+  senter.intensity=(t>4.2&&t<20)?160:0;
+  lampu.intensity=90*(t>31?(Math.sin(t*23)>0.55?0.25:1):1); // lampu berkedip di akhir
+  debu.position.y=state.debuY;
+  camera.position.set(state.camX,state.camY,state.camZ);
+  camera.lookAt(0,0.6,-2);
   renderer.render(scene,camera);
 };
-window.durasi=6; window.siap=true;
+window.durasi=36; window.siap=true;
 </script></body></html>
