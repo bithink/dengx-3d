@@ -6,11 +6,12 @@ let exe=process.env.CHROME_PATH||'';
 if(!exe){ try{ exe=chromium.executablePath(); }catch{} }
 if(!exe||!fs.existsSync(exe)){
   const cache=path.join(os.homedir(),'.cache/ms-playwright');
-  for(const d of fs.readdirSync(cache).filter(d=>d.startsWith('chromium'))){
-    const sub=path.join(cache,d); const inner=fs.readdirSync(sub)[0];
-    const cand=path.join(sub,inner,fs.readdirSync(path.join(sub,inner)).find(f=>f.startsWith('chrome'))||'');
-    if(fs.existsSync(cand)){exe=cand;break;}
-  }
+  const cari=(dir)=>{ for(const e of fs.readdirSync(dir,{withFileTypes:true})){
+    const p=path.join(dir,e.name);
+    if(e.isDirectory()){ const r=cari(p); if(r) return r; }
+    else if(e.name==='chrome-headless-shell'||e.name==='chrome') return p;
+  } return ''; };
+  exe=cari(cache);
 }
 console.log('chromium:',exe);
 const browser=await chromium.launch({executablePath:exe,
