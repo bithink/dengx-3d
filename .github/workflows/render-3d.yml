@@ -1,0 +1,31 @@
+name: Render 3D
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium headless
+        run: npx playwright-core install --only-shell chromium
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render frame Three.js + GSAP
+        run: node render.mjs
+      - name: Gabung jadi MP4
+        run: ffmpeg -y -framerate 30 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 19 -movflags +faststart hasil-3d.mp4
+      - name: Upload hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render-3d
+          path: hasil-3d.mp4
+          retention-days: 30

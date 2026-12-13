@@ -1,0 +1,17 @@
+{
+  "name": "dengx-3d",
+  "version": "1.0.0",
+  "description": "Animasi 3D Three.js + GSAP, render MP4 via GitHub Actions",
+  "main": "index.js",
+  "scripts": {
+    "render": "node render.mjs && ffmpeg -y -framerate 30 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 19 -movflags +faststart hasil-3d.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "playwright-core": "^1.66.0",
+    "three": "^0.187.0"
+  }
+}
